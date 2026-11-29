@@ -128,6 +128,13 @@
     .card p { color: var(--muted); font-size: 0.92rem; }
     .card-foot { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.76rem; font-weight: 600; }
 
+    /* Leistungen auf Marineblau */
+    .dark .section-head > p { color: var(--muted-dark); }
+    .dark .card { background: var(--ink-2); border-color: #2a4875; color: var(--white); }
+    .dark .card p { color: var(--muted-dark); }
+    .dark .card-icon { background: var(--white); color: var(--ink); }
+    .dark .card-foot { border-top-color: #2a4875; color: var(--white); }
+
     /* Nutzen */
     .band { background: var(--cool); padding-block: 90px; }
     .benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 40px; }
@@ -137,13 +144,7 @@
     .benefit p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
     /* Unsere Projekte */
-    .references { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-    .reference { padding: 28px; border: 2px dashed #8a95ad; border-radius: var(--radius); background: var(--cool); }
-    .reference small { color: var(--muted); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
-    .reference h3 { margin: 14px 0 8px; }
-    .reference p { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; }
-    .reference .soon { display: inline-block; padding: 5px 12px; border-radius: 30px; background: var(--ink); color: var(--white); font-size: 0.7rem; font-weight: 600; }
-    .project-cta { margin-top: 26px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 26px 30px; background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius); }
+    .project-cta { margin-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 26px 30px; background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius); }
     .project-cta p { margin: 0; font-family: Georgia, serif; font-size: 1.4rem; letter-spacing: -0.02em; }
 
     /* Ablauf */
@@ -256,7 +257,7 @@
       .demo-box, .demo-start { min-height: 440px; }
       .demo-frame { height: 800px; }
       .section-head, .faq-layout, .contact-layout { grid-template-columns: 1fr; gap: 26px; }
-      .cards, .references, .benefits { grid-template-columns: 1fr; }
+      .cards, .benefits { grid-template-columns: 1fr; }
       .steps { grid-template-columns: repeat(2, 1fr); gap: 28px 20px; }
       .offer { grid-template-columns: 1fr; }
       .offer-main, .offer-details { padding: 28px 22px; }
@@ -303,7 +304,7 @@
       <section class="container hero" id="start">
         <div class="hero-text">
           <p class="eyebrow">Virtuelle Einblicke. Echte Räume.</p>
-          <h1>Laden Sie Ihre Gäste<br><em>schon vorher ein.</em></h1>
+          <h1>Unternehmen neu erleben –<br><em>in 360 Grad</em></h1>
           <p class="lead">
             Wir machen Ihr Restaurant, Ihre Immobilie oder Ihr Fitnessstudio
             mit einem 360°-Rundgang online erlebbar – für Ihre Webseite und Google Maps.
@@ -340,7 +341,8 @@
     </div>
 
     <!-- LEISTUNGEN -->
-    <section class="container section" id="leistungen">
+    <section class="section dark" id="leistungen">
+      <div class="container">
       <div class="section-head">
         <div>
           <p class="eyebrow">01 / Leistungen</p>
@@ -374,6 +376,7 @@
         Darstellung und Funktionen können sich zwischen Webseiten-Rundgang und Google Maps unterscheiden.
         Plattformabhängige Voraussetzungen werden vor Projektbeginn geprüft.
       </p>
+      </div>
     </section>
 
     <!-- NUTZEN -->
@@ -406,12 +409,6 @@
         <a class="button button-outline" href="LINK_ZUM_RUNDGANG">Rundgang aufrufen ↗</a>
         Nur mit schriftlicher Freigabe des Betriebs veröffentlichen.
       -->
-      <div class="references">
-        <article class="reference"><small>Gastronomie</small><h3>Ihr Restaurant könnte hier stehen.</h3><p>Platzhalter – noch kein Kundenprojekt.</p><span class="soon">Folgt</span></article>
-        <article class="reference"><small>Unterkunft</small><h3>Ihre Ferienwohnung könnte hier stehen.</h3><p>Platzhalter – noch kein Kundenprojekt.</p><span class="soon">Folgt</span></article>
-        <article class="reference"><small>Studio und mehr</small><h3>Ihr Studio könnte hier stehen.</h3><p>Platzhalter – noch kein Kundenprojekt.</p><span class="soon">Folgt</span></article>
-      </div>
-
       <div class="project-cta">
         <p>Hier könnte Ihr Unternehmen stehen.</p>
         <a class="button button-dark" href="#kontakt">Zum Kontaktformular ↗</a>
