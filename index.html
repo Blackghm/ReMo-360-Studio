@@ -505,7 +505,7 @@
           <p>Erzählen Sie uns von Ihren Räumen und Ihrer Idee. Wir melden uns zeitnah bei Ihnen und klären gemeinsam, welcher Rundgang passt.</p>
 
           <dl class="contact-details">
-            <div><dt>E-Mail</dt><dd><a href="mailto:ReMo360.studio@gmx.de">ReMo360.studio@gmx.de</a></dd></div>
+            <div><dt>E-Mail</dt><dd><a href="mailto:kontakt@remo360.de">kontakt@remo360.de</a></dd></div>
             <div><dt>Telefon</dt><dd>[Telefonnummer ergänzen]</dd></div>
           </dl>
         </div>
@@ -514,7 +514,7 @@
           <h3>Projekt anfragen</h3>
           <p>Felder mit * sind Pflichtfelder.</p>
 
-          <form id="contact-form" action="kontakt.php" method="post" novalidate>
+         <form id="contact-form" action="https://formspree.io/f/mljnjreg" method="POST" novalidate>
             <div class="field-row">
               <div class="field">
                 <label for="f-name">Name *</label>
@@ -746,7 +746,7 @@
         const response = await fetch(form.action, {
           method: "POST",
           body: new FormData(form),
-          headers: { "X-Requested-With": "fetch", "Accept": "application/json" }
+         headers: { "Accept": "application/json" }
         });
         const result = await response.json();
 
