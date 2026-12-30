@@ -273,6 +273,51 @@
 
     @media (max-width: 380px) { .steps { grid-template-columns: 1fr; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    /* ===== Interaktive Effekte ===== */
+
+/* Buttons: größer beim Darüberfahren, eindrücken beim Klick */
+.button { transition: transform .2s ease, box-shadow .2s ease, background .2s, color .2s; }
+@media (hover: hover) {
+  .button:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 10px 24px rgba(11, 31, 58, .22); }
+  .button:active { transform: scale(.97); box-shadow: none; }
+}
+
+/* Leistungskarten: anheben + Mouse-Spotlight */
+.card { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .dark .card { position: relative; overflow: hidden; }
+  .dark .card::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    transition: opacity .3s ease;
+    background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(143, 168, 208, .22), transparent 70%);
+  }
+  .dark .card > * { position: relative; z-index: 1; }
+  .dark .card:hover { transform: translateY(-6px); box-shadow: 0 18px 36px rgba(0, 0, 0, .4); border-color: #4a6a9c; }
+  .dark .card:hover::before { opacity: 1; }
+}
+
+/* FAQ */
+summary { transition: color .2s ease; }
+@media (hover: hover) { summary:hover { color: var(--ink-2); } }
+
+/* Navigation: mitlaufende Linie (nur am Computer) */
+@media (min-width: 761px) {
+  .nav-links { position: relative; }
+  .nav-indicator {
+    position: absolute; left: 0; top: 0; width: 0; height: 2px; border-radius: 2px;
+    background: var(--light); opacity: 0; pointer-events: none;
+    transition: transform .3s ease, width .3s ease, opacity .2s ease;
+  }
+}
+
+/* Handy-Menü: Striche werden zum X */
+@media (max-width: 760px) {
+  .nav-indicator { display: none; }
+  .menu-toggle { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 6px; }
+  .menu-toggle span { margin: 0; transition: transform .25s ease; }
+  .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) { transform: translateY(-4px) rotate(-45deg); }
+}
   </style>
 </head>
 
@@ -765,6 +810,91 @@
         submitBtn.textContent = "Anfrage senden ↗";
       }
     });
+    // ===== Interaktive Effekte =====
+(function () {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Mouse-Spotlight auf den Leistungskarten
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    document.querySelectorAll(".dark .card").forEach(function (card) {
+      card.addEventListener("mousemove", function (e) {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        card.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+    });
+  }
+
+  // FAQ: weiches Öffnen und Schließen
+  document.querySelectorAll(".faq-wrap details").forEach(function (d) {
+    const summary = d.querySelector("summary");
+    let anim = null;
+    summary.addEventListener("click", function (e) {
+      if (reduce || !d.animate) return;
+      e.preventDefault();
+      if (anim) anim.cancel();
+      d.style.overflow = "hidden";
+      if (d.open) {
+        const from = d.offsetHeight;
+        const to = summary.offsetHeight + 1;
+        anim = d.animate({ height: [from + "px", to + "px"] }, { duration: 300, easing: "ease" });
+        anim.onfinish = function () { d.open = false; d.style.overflow = ""; anim = null; };
+      } else {
+        const from = d.offsetHeight;
+        d.open = true;
+        const to = d.offsetHeight;
+        anim = d.animate({ height: [from + "px", to + "px"] }, { duration: 300, easing: "ease" });
+        anim.onfinish = function () { d.style.overflow = ""; anim = null; };
+      }
+    });
+  });
+
+  // Navigation: mitlaufende Linie
+  const nav = document.getElementById("nav-links");
+  const desktop = window.matchMedia("(min-width: 761px)");
+  const items = Array.prototype.slice.call(nav.querySelectorAll(":scope > a:not(.nav-cta)"));
+  const bar = document.createElement("span");
+  bar.className = "nav-indicator";
+  bar.setAttribute("aria-hidden", "true");
+  nav.appendChild(bar);
+  let active = null;
+
+  function place(link) {
+    if (!link || !desktop.matches) { bar.style.opacity = "0"; return; }
+    bar.style.width = link.offsetWidth + "px";
+    bar.style.transform = "translate(" + link.offsetLeft + "px," + (link.offsetTop + link.offsetHeight + 2) + "px)";
+    bar.style.opacity = "1";
+  }
+
+  const marks = items.map(function (a) {
+    return { el: document.querySelector(a.getAttribute("href")), link: a };
+  });
+  marks.push({ el: document.querySelector(".faq-wrap"), link: null });
+  marks.push({ el: document.getElementById("kontakt"), link: null });
+  const validMarks = marks.filter(function (m) { return m.el; })
+    .sort(function (a, b) { return a.el.offsetTop - b.el.offsetTop; });
+
+  function updateActive() {
+    const y = window.scrollY + 140;
+    let current = null;
+    validMarks.forEach(function (m) { if (m.el.offsetTop <= y) current = m.link; });
+    active = current;
+    place(active);
+  }
+
+  items.forEach(function (a) {
+    a.addEventListener("mouseenter", function () { place(a); });
+    a.addEventListener("mouseleave", function () { place(active); });
+    a.addEventListener("focus", function () { place(a); });
+    a.addEventListener("blur", function () { place(active); });
+  });
+
+  window.addEventListener("scroll", updateActive, { passive: true });
+  window.addEventListener("resize", updateActive);
+  window.addEventListener("load", updateActive);
+  desktop.addEventListener("change", updateActive);
+  updateActive();
+})();
   </script>
 </body>
 </html>
