@@ -318,6 +318,44 @@ summary { transition: color .2s ease; }
   .menu-toggle[aria-expanded="true"] span:nth-child(1) { transform: translateY(4px) rotate(45deg); }
   .menu-toggle[aria-expanded="true"] span:nth-child(2) { transform: translateY(-4px) rotate(-45deg); }
 }
+/* Sende-Button mit Papierflieger */
+.fold-send { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; height: 54px; padding: 0 12px; border: 0; background: transparent; color: #fff; font-size: 1rem; font-weight: 700; }
+.form-card .fold-send[disabled] { opacity: 1; cursor: progress; }
+.fs-surface { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100%; transform: translateX(-50%); border-radius: 4px; background: var(--ink); transition: width .32s cubic-bezier(.22, 1, .36, 1), border-radius .32s, background .2s; }
+.fold-send:not([disabled]):hover .fs-surface { background: var(--ink-2); }
+.fold-send:not([disabled]):active { transform: scale(.975); }
+.fs-icon { position: relative; flex: none; width: 25px; height: 25px; perspective: 160px; }
+.fs-icon svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2.15; stroke-linecap: round; stroke-linejoin: round; }
+.fs-wing { opacity: 0; fill: currentColor; fill-opacity: .29; stroke-width: 1.45; }
+.fs-icon .fs-check, .fs-icon .fs-retry { display: none; stroke-width: 2.6; }
+.fs-icon .fs-check { stroke: #8cd8b6; }
+.fs-icon .fs-retry { stroke: #f29b91; }
+.fs-label { max-width: 220px; padding-left: 9px; overflow: hidden; white-space: nowrap; transition: max-width .32s, padding .32s, opacity .15s; }
+.fold-send:is([data-state="fold"], [data-state="wait"], [data-state="fly"]) .fs-surface { width: 66px; border-radius: 8px; }
+.fold-send:is([data-state="fold"], [data-state="wait"], [data-state="fly"]) .fs-label { max-width: 0; padding-left: 0; opacity: 0; }
+.fold-send:is([data-state="fold"], [data-state="wait"], [data-state="fly"]) .fs-wing { opacity: .85; }
+.fold-send[data-state="done"] .fs-surface { width: 155px; }
+.fold-send:is([data-state="done"], [data-state="error"]) .fs-plane { display: none; }
+.fold-send[data-state="done"] .fs-check, .fold-send[data-state="error"] .fs-retry { display: block; }
+.fs-check path { stroke-dasharray: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .fold-send[data-state="fold"] .fs-plane { animation: fs-fold .48s ease-in-out; }
+  .fold-send[data-state="wait"] .fs-plane { animation: fs-wait 1.15s ease-in-out infinite; }
+  .fold-send[data-state="fly"] .fs-plane { animation: fs-fly .57s ease-in both; }
+  .fold-send[data-state="done"] .fs-check path { animation: fs-draw .32s ease-out both; }
+  .fold-send[data-state="error"] .fs-retry { animation: fs-turn .32s ease-out both; }
+}
+@keyframes fs-fold { 33% { transform: rotateX(58deg) rotate(-10deg) scale(.9); } 66% { transform: rotateX(-10deg) rotate(-12deg) scale(.9); } }
+@keyframes fs-wait { 50% { transform: translateY(-2px) rotate(-4deg); } }
+@keyframes fs-fly {
+  18% { transform: translate(-6px, 2px) rotate(6deg) scale(.94); }
+  46% { transform: translate(19px, -5px) rotate(-6deg) scale(1.1); color: #fff; }
+  62% { color: var(--ink-2); }
+  74% { transform: translate(72px, -41px) rotate(-23deg) scale(.94); opacity: .92; }
+  100% { transform: translate(127px, -119px) rotate(-43deg) scale(.55); opacity: 0; color: var(--ink-2); }
+}
+@keyframes fs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes fs-turn { from { transform: rotate(-120deg) scale(.65); opacity: 0; } }
   </style>
 </head>
 
@@ -610,7 +648,19 @@ summary { transition: color .2s ease; }
               </label>
             </div>
 
-            <button class="button button-dark" id="f-submit" type="submit">Anfrage senden ↗</button>
+                       <button class="fold-send" id="f-submit" type="submit" data-state="ready">
+              <span class="fs-surface" aria-hidden="true"></span>
+              <span class="fs-icon" aria-hidden="true">
+                <svg class="fs-plane" viewBox="0 0 32 32">
+                  <path d="M4 12 Q2 11 4 10.4 L26 3.8 Q29 3 28 6 L21 28 Q20.4 30 19.3 28 L14 18 Q13.8 17.5 13.2 17.2 Z"/>
+                  <path d="M14 18 L27.5 4.5"/>
+                  <path class="fs-wing" d="M14 18 L14 18 L14 18"/>
+                </svg>
+                <svg class="fs-check" viewBox="0 0 32 32"><path pathLength="1" d="M5.5 16 L12.5 23 L26.5 9"/></svg>
+                <svg class="fs-retry" viewBox="0 0 32 32"><path d="M5 11 A12 12 0 1 1 5 21 M5 4 V12 H13"/></svg>
+              </span>
+              <span class="fs-label">Anfrage senden</span>
+            </button>
             <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
           </form>
         </div>
@@ -785,30 +835,76 @@ summary { transition: color .2s ease; }
         return;
       }
 
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Wird gesendet …";
+           // Animierter Sende-Button (Papierflieger)
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const wait = ms => new Promise(done => setTimeout(done, calm ? 0 : ms));
+      const sendLabel = submitBtn.querySelector(".fs-label");
+      const setSend = (state, text) => {
+        submitBtn.dataset.state = state;
+        sendLabel.textContent = text;
+      };
+      const foldPlane = open => {
+        const shapes = [
+          ["M4 12 Q2 11 4 10.4 L26 3.8 Q29 3 28 6 L21 28 Q20.4 30 19.3 28 L14 18 Q13.8 17.5 13.2 17.2 Z", "M4 9 Q2 7 5 7.4 L29 11 Q31 11.4 29 13 L9 27 Q7 28 8 26 L11 16 Q11.2 15.4 10.5 15 Z"],
+          ["M14 18 L27.5 4.5", "M11 15.5 L29 12"],
+          ["M14 18 L14 18 L14 18", "M11 15.5 L16 22 L17 14.5"]
+        ];
+        const number = /-?\d+(\.\d+)?/g;
+        const begin = performance.now();
+        const draw = now => {
+          const t = open || calm ? 1 : Math.min(1, Math.max(0, (now - begin) / 480));
+          submitBtn.querySelectorAll(".fs-plane path").forEach((path, i) => {
+            const from = shapes[i][0];
+            const to = shapes[i][1].match(number);
+            let n = 0;
+            path.setAttribute("d", open ? from : from.replace(number, v => +v + (to[n++] - v) * t));
+          });
+          if (t < 1) requestAnimationFrame(draw);
+        };
+        draw(begin);
+      };
 
+      submitBtn.disabled = true;
+      showStatus("", "");
+      setSend("fold", "Wird gesendet");
+      foldPlane(false);
+
+      let errorText = "";
+      const folded = wait(480).then(() => { if (submitBtn.dataset.state === "fold") submitBtn.dataset.state = "wait"; });
       try {
         const response = await fetch(form.action, {
           method: "POST",
           body: new FormData(form),
-         headers: { "Accept": "application/json" }
+          headers: { "Accept": "application/json" }
         });
         const result = await response.json();
-
-        if (response.ok && result.ok) {
-          showStatus("ok", "Vielen Dank, Ihre Nachricht wurde gesendet. Wir melden uns bei Ihnen.");
-          form.reset();
-          document.getElementById("f-ts").value = String(Date.now());
-        } else {
-          showStatus("err", result.message || "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.");
+        if (!response.ok || !result.ok) {
+          errorText = result.message || "Ihre Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später erneut.";
         }
       } catch (error) {
-        showStatus("err", "Die Verbindung ist fehlgeschlagen. Bitte versuchen Sie es erneut oder schreiben Sie uns direkt per E-Mail.");
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Anfrage senden ↗";
+        errorText = "Die Verbindung ist fehlgeschlagen. Bitte versuchen Sie es erneut oder schreiben Sie uns direkt per E-Mail.";
       }
+      await folded;
+
+      if (errorText) {
+        setSend("error", "Erneut versuchen");
+        showStatus("err", errorText);
+        foldPlane(true);
+        submitBtn.disabled = false;
+        return;
+      }
+
+      submitBtn.dataset.state = "fly";
+      await wait(570);
+      setSend("done", "Gesendet");
+      showStatus("ok", "Vielen Dank, Ihre Nachricht wurde gesendet. Wir melden uns bei Ihnen.");
+      form.reset();
+      document.getElementById("f-ts").value = String(Date.now());
+      foldPlane(true);
+      setTimeout(() => {
+        setSend("ready", "Anfrage senden");
+        submitBtn.disabled = false;
+      }, 1700);
     });
     // ===== Interaktive Effekte =====
 (function () {
